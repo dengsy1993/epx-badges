@@ -1,7 +1,37 @@
 {
- "generatedAt": "2026-12-12T15:25:45.569Z",
+ "generatedAt": "2026-12-12T15:45:35.718Z",
  "ghUser": "dengsy1993",
  "built": [
+  {
+   "theme": "accent",
+   "file": "packs/accent/subtitle.json",
+   "filters": 18,
+   "groups": 4
+  },
+  {
+   "theme": "accent",
+   "file": "packs/accent/extras.json",
+   "filters": 34,
+   "groups": 6
+  },
+  {
+   "theme": "accent",
+   "file": "packs/accent/nard-min.json",
+   "filters": 70,
+   "groups": 11
+  },
+  {
+   "theme": "accent",
+   "file": "packs/accent/nard-full.json",
+   "filters": 114,
+   "groups": 15
+  },
+  {
+   "theme": "accent",
+   "file": "packs/accent/eacoo-full.json",
+   "filters": 119,
+   "groups": 15
+  },
   {
    "theme": "mono",
    "file": "packs/mono/subtitle.json",
@@ -30,7 +60,7 @@
    "theme": "mono",
    "file": "packs/mono/eacoo-full.json",
    "filters": 119,
-   "groups": 12
+   "groups": 15
   }
  ]
 }
