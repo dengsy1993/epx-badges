@@ -1,0 +1,36 @@
+{
+ "generatedAt": "2026-12-12T15:25:45.569Z",
+ "ghUser": "dengsy1993",
+ "built": [
+  {
+   "theme": "mono",
+   "file": "packs/mono/subtitle.json",
+   "filters": 18,
+   "groups": 4
+  },
+  {
+   "theme": "mono",
+   "file": "packs/mono/extras.json",
+   "filters": 34,
+   "groups": 6
+  },
+  {
+   "theme": "mono",
+   "file": "packs/mono/nard-min.json",
+   "filters": 70,
+   "groups": 11
+  },
+  {
+   "theme": "mono",
+   "file": "packs/mono/nard-full.json",
+   "filters": 114,
+   "groups": 15
+  },
+  {
+   "theme": "mono",
+   "file": "packs/mono/eacoo-full.json",
+   "filters": 119,
+   "groups": 12
+  }
+ ]
+}
