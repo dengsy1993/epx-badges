@@ -18,6 +18,11 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const JSD = 'https://cdn.jsdelivr.net/gh/';
 const GH_USER = process.env.GH_USER || 'YOUR_GITHUB_USER';
 const IMAGE_BASE = (process.env.IMAGE_BASE || JSD + GH_USER + '/epx-badges@main').replace(/\/$/, '');
+if (IMAGE_BASE.includes('YOUR_GITHUB_USER')) {
+  throw new Error('IMAGE_BASE 还是占位符 YOUR_GITHUB_USER：请设置 GH_USER（如 GH_USER=dengsy1993）或 IMAGE_BASE 后重跑');
+}
+// 播放器对 SVG <text> 支持不一，默认用 PNG（rasterize.ps1 生成），SVG 只作源文件与预览
+const BADGE_EXT = process.env.BADGE_EXT || 'png';
 
 const argv = process.argv.slice(2);
 const onlyTheme = argv.includes('--theme') ? argv[argv.indexOf('--theme') + 1] : null;
@@ -169,7 +174,7 @@ const filterFor = (b, theme) => ({
   groupId: 'g-' + b.cat,
   name: b.name,
   pattern: b.pattern,
-  imageURL: IMAGE_BASE + '/badges/' + theme + '/' + b.id + '.svg',
+  imageURL: IMAGE_BASE + '/badges/' + theme + '/' + b.id + '.' + BADGE_EXT,
   tagColor: '#00000000',
   borderColor: '#00000000',
   textColor: '#FFFFFF',
@@ -210,10 +215,27 @@ const pass = (f) => ({ ...f, imageURL: toJsdelivr(f.imageURL) });
 const KEEP_MIN = new Set(['gr', 'grl', 'gv', 'ga', 'gc']);
 const KEEP_FULL = new Set(['gr', 'grl', 'gv', 'gvc', 'ga', 'gc', 'gs', 'gst', 'gl']);
 
+// 上游包里有分组被删掉的“孤儿”条目（eacoo 的 gst/gq/ge），补回分组而不是丢掉这些徽章
+const SYNTH_GROUPS = {
+  gst: { name: '版本', color: '#8E8E93' },
+  gq: { name: '画质', color: '#8E8E93' },
+  ge: { name: '编码', color: '#8E8E93' },
+};
+
 function compose(pack, keepSet, theme) {
   const own = keepSet ? pack.filters.filter((f) => keepSet.has(f.groupId)).map(pass) : pack.filters.map(pass);
   const used = new Set(own.map((f) => f.groupId));
-  const ownGroups = pack.groups.filter((g) => used.has(g.id));
+  const known = new Set(pack.groups.map((g) => g.id));
+  const ownGroups = pack.groups
+    .filter((g) => used.has(g.id))
+    .concat(
+      [...used]
+        .filter((id) => !known.has(id))
+        .map((id) => {
+          const s = SYNTH_GROUPS[id] || { name: id, color: '#8E8E93' };
+          return { id, name: s.name, color: s.color, borderColor: s.color, isExpanded: true };
+        })
+    );
   const mine = ALL.map((b) => filterFor(b, theme));
   return {
     groups: [...ownGroups, ...groupsFor(theme, mine)],
@@ -236,6 +258,26 @@ for (const theme of themes) {
   for (const b of ALL) {
     await writeFile(join(ROOT, 'badges', theme, b.id + '.svg'), svg(b, theme), 'utf8');
   }
+
+  // 光栅化清单（rasterize.ps1 用）：一张长图里按顺序竖排全部徽章，再按坐标裁切
+  const SCALE = 3;
+  const rows = ALL.map((b) => ({ id: b.id, w: badgeWidth(b.text) * SCALE, h: H * SCALE }));
+  const totalH = rows.reduce((s, r) => s + r.h, 0);
+  const totalW = Math.max(...rows.map((r) => r.w));
+  await mkdir(join(ROOT, '_build'), { recursive: true });
+  await writeFile(
+    join(ROOT, '_build', theme + '.json'),
+    JSON.stringify({ theme, scale: SCALE, width: totalW, height: totalH, rows }, null, 1) + '\n',
+    'utf8'
+  );
+  const imgs = rows
+    .map((r) => '<img src="../badges/' + theme + '/' + r.id + '.svg" width="' + r.w + '" height="' + r.h + '">')
+    .join('');
+  await writeFile(
+    join(ROOT, '_build', theme + '.html'),
+    '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}img{display:block}</style>' + imgs,
+    'utf8'
+  );
 
   const subFilters = [...SUBS, ...AUDIO].map((b) => filterFor(b, theme));
   const extraFilters = ALL.map((b) => filterFor(b, theme));

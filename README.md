@@ -5,6 +5,9 @@
 
 配置格式与 EplayerX 一致：顶层 `{ groups, filters }`，每条 filter 用 `pattern` 正则匹配版本名，命中就显示 `imageURL` 徽章。
 
+> 图片输出的是 **PNG**（3 倍图，裁切自 SVG）。原因：部分播放器的 SVG 渲染器不支持 `<text>`，徽章会变成一个读不出字的深色空框；
+> PNG 没有字体依赖，任何播放器都能正常显示。`badges/**/*.svg` 保留作源文件与预览。
+
 ![预览](preview.png)
 
 ## 两套主题
@@ -34,10 +37,11 @@
 ```
 .
 ├─ build.mjs                      # 生成器：渲染 SVG + 合成两套包
+├─ rasterize.ps1                  # SVG → PNG（Edge 截图 + 裁切），线上用的是 PNG
 ├─ preview.html / preview.png     # 预览
 ├─ badges/
-│   ├─ accent/*.svg               # 34 个（彩色）
-│   └─ mono/*.svg                 # 34 个（灰白）
+│   ├─ accent/*.svg、*.png        # 34 个（彩色）
+│   └─ mono/*.svg、*.png          # 34 个（灰白）
 └─ packs/
     ├─ index.json                 # 生成清单
     ├─ accent/{subtitle,extras,nard-min,nard-full,eacoo-full}.json
@@ -72,7 +76,8 @@ git remote add origin https://github.com/<用户名>/epx-badges.git
 git push -u origin main
 ```
 
-仓库需 **public**、单文件 **< 20 MB**（本仓库图片全是几百字节的 SVG，没问题）。
+仓库需 **public**、单文件 **< 20 MB**（本仓库图片都是几 KB 的 PNG / 几百字节的 SVG，没问题）。
+上传时 `badges/<主题>/*.png` 必须一起传，JSON 里引用的是 PNG。
 
 **更新后 CDN 还是旧的？** jsdelivr 缓存约 12 小时：
 
@@ -93,13 +98,32 @@ node build.mjs
 
 ```powershell
 $env:GH_USER="<用户名>"          # 让 imageURL 指向你的仓库
-node build.mjs                  # 两套主题一起重出
+node build.mjs                  # 两套主题一起重出（SVG + JSON）
 node build.mjs --theme mono     # 只重出一套
 ```
 
-- **加/改徽章**：编辑 `build.mjs` 里的 `SUBS` / `AUDIO` / `GROUPS` / `PLATFORMS`（`text` 是图上文字，`pattern` 是正则，`cat` 决定分组配色），重跑即可。
-- **换配色**：改 `THEMES` 里的 `cats` 色值，或整份替换成你要的颜色。
+改完 SVG 还要重新光栅化一次（PNG 是线上实际用的图，Windows + Edge 环境）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\rasterize.ps1
+```
+
+- **加/改徽章**：编辑 `build.mjs` 里的 `SUBS` / `AUDIO` / `GROUPS` / `PLATFORMS`（`text` 是图上文字，`pattern` 是正则，`cat` 决定分组配色），重跑 `build.mjs` 再跑 `rasterize.ps1`。
+- **换配色**：改 `THEMES` 里的 `cats` 色值，或整份替换成你要的颜色（改完同样要重出 PNG）。
 - **手动加图**：往 `badges/<主题>/` 丢一张 80px 高的 PNG/SVG，再在 `packs/<主题>/*.json` 里加一条 filter（`id` 唯一、`groupId` 指向已有分组）。
+
+## 常见问题
+
+**仓库设成私有还能用吗？** 不能。jsdelivr、GitHub Pages、`raw.githubusercontent.com` 对私有仓库都是 404/403（匿名访问拿不到），
+而播放器下载 JSON 和图片时不会带你的 token。想过"只有自己能用"，比较现实的做法：
+
+- 仓库保持 public，但只放徽章这种无敏感信息的东西（本仓库就是）；
+- 或者自己起个带鉴权的反代（Cloudflare Worker / Nginx），再把 `IMAGE_BASE` 指向它，播放器那侧填带 token 的地址。
+
+**导入后有的徽章是个黑框、看不清字？** 旧版 SVG 徽章在缺少 SVG 文字渲染能力的播放器上就是这样。本仓库 2.1 起改为 PNG，
+重新上传 `badges/**/*.png` 并重新导入 JSON 即可。
+
+**徽章不显示？** 先看版本名里有没有对应关键字（字幕/音轨/字幕组只能从文件名读），再确认 `imageURL` 能直接打开。
 
 ## 署名
 
