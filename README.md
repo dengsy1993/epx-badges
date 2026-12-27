@@ -1,133 +1,83 @@
-# epx-badges — EplayerX 徽章包（自托管）
+# epx-badges · EPlayerX 全量徽章包
 
-自制的 EplayerX（Emby / Jellyfin 播放器）**徽章 / TagStyler 配置仓库**：把 NardBadges、eacoo 这些现成包整合成可直接导入的 JSON，
-并补上它们都没有的**字幕、音轨语言、字幕组、流媒体平台**徽章。
+![epx-badges 预览](preview.png)
 
-配置格式与 EplayerX 一致：顶层 `{ groups, filters }`，每条 filter 用 `pattern` 正则匹配版本名，命中就显示 `imageURL` 徽章。
+把别人分享的 EPlayerX / TagStyler 徽章配置 `eplayerx.json` 完整搬到自己的 GitHub：配置文件 + 全部 1624 张徽章图片都由本仓库托管。原分享地址不稳定，现在不再依赖原来的临时域名。
 
-> 图片输出的是 **PNG**（3 倍图，裁切自 SVG）。原因：部分播放器的 SVG 渲染器不支持 `<text>`，徽章会变成一个读不出字的深色空框；
-> PNG 没有字体依赖，任何播放器都能正常显示。`badges/**/*.svg` 保留作源文件与预览。
+## 导入链接
 
-![预览](preview.png)
+把下面这条地址填进 EPlayerX 的「徽章链接 / TagStyler 配置」里：
 
-## 两套主题
+```text
+https://cdn.jsdelivr.net/gh/dengsy1993/epx-badges@main/eplayerx.json
+```
 
-同一套徽章，两种画风，各自一套完整 JSON：
+备用地址（内容是同一份 JSON）：
 
-| 主题 | 说明 | 适合 |
-| --- | --- | --- |
-| `accent` | 分组配色：语言蓝 / 来源橙 / 格式灰 / 音轨绿 / 字幕组紫 / 平台品牌色 | 想要一眼区分类型 |
-| `mono` | 纯灰白描边，平台也不上色 | 想和 NardBadges 的图标混排、更克制 |
+- GitHub Raw：`https://raw.githubusercontent.com/dengsy1993/epx-badges/main/eplayerx.json`
+- GitHub Pages：`https://dengsy1993.github.io/epx-badges/eplayerx.json`
 
-## 34 个自制徽章
+## 内容
 
-| 分组 | 徽章 | 命中示例 |
-| --- | --- | --- |
-| 字幕语言 | 中字 / 简中 / 繁中 / 简繁 / 中英 | `中字`、`简体`、`CHS`、`繁体`、`BIG5`、`简繁中字`、`双语`、`CHS&Eng` |
-| 字幕来源 | 内封 / 内嵌 / 无字 | `内封`、`软字幕`、`内嵌`、`硬字幕`、`hardsub`、`burned`、`无字幕` |
-| 字幕格式 | ASS / SRT / PGS / VobSub | `ASS`、`SRT`、`PGS`、`VobSub` |
-| 音轨语言 | 国配 / 粤语 / 台配 / 英配 / 日配 / 韩配 | `国配`、`国语`、`粤语`、`Cantonese`、`台配`、`英语配音` |
-| 字幕组 | CHD / WiKi / FRDS / CMCT / HDSky / MySiLU / QHstudIo / TLF / ADWeb / YDY / KiSHD | `-CHD`、`WiKi`、`-FRDS`、`CMCT`、`HDSky`、`MySiLU`、`QHstudIo`、`-TLF`、`ADWeb`、`-YDY`、`KiSHD` |
-| 流媒体平台 | 爱奇艺 / 腾讯 / 优酷 / 芒果 / 哔哩 | `iQIYI`、`爱奇艺`、`腾讯视频`、`Youku`、`芒果TV`、`Bilibili` |
+- 25 个分组、1624 条 filter（徽章）
+- 1624 张 SVG 图片，约 7.7 MB，全部在 `images/` 目录
+- `eplayerx.json` 里的 `imageURL` 全部指向本仓库的 jsDelivr 地址：`https://cdn.jsdelivr.net/gh/dengsy1993/epx-badges@main/images/<文件名>.svg`
+- 没有改动任何 `pattern`、`name`、分组、顺序、颜色与样式；相对原文件只改了 `imageURL`
+- 覆盖：分辨率 / 片源 / HDR·Dolby Vision / 视频与音频编码 / 声道 / 位深 / 字幕 / 配音语言 / 制作组，以及厂牌、番号、角色、场景等成人向标签
 
-字幕与音轨信息只能从**版本名 / 文件名**读，命名里没写就不会显示。`简繁中字` 这类不会被误判成"繁中"（`(?<!简)` 挡掉了）。
+<details>
+<summary>全部 25 个分组（点击展开）</summary>
+
+| 分组 | 数量 |
+| --- | ---: |
+| Resolution | 5 |
+| Source | 11 |
+| Video Tech | 9 |
+| Video Codec | 4 |
+| Audio Tech | 12 |
+| Dolby Vision Profile | 3 |
+| Bit Depth | 3 |
+| Audio Channels | 5 |
+| 字幕 Subtitle | 10 |
+| 配音 Audio Language | 7 |
+| 其他 Misc | 9 |
+| 制作组 Release Group | 389 |
+| 厂牌 Studio | 506 |
+| 番号 Code | 431 |
+| 无码 Uncensored | 27 |
+| 破解 Cracked | 1 |
+| AI去码 AI Decensored | 1 |
+| 中文字幕 CN Sub | 6 |
+| 独占·特典 Exclusive | 12 |
+| 行为 Act | 35 |
+| 角色 Role | 30 |
+| 体型 Body | 18 |
+| 场景 Scene | 17 |
+| 国产 Studio | 22 |
+| 欧美 Western | 51 |
+
+</details>
 
 ## 目录结构
 
-```
+```text
 .
-├─ build.mjs                      # 生成器：渲染 SVG + 合成两套包
-├─ rasterize.ps1                  # SVG → PNG（Edge 截图 + 裁切），线上用的是 PNG
-├─ preview.html / preview.png     # 预览
-├─ badges/
-│   ├─ accent/*.svg、*.png        # 34 个（彩色）
-│   └─ mono/*.svg、*.png          # 34 个（灰白）
-└─ packs/
-    ├─ index.json                 # 生成清单
-    ├─ accent/{subtitle,extras,nard-min,nard-full,eacoo-full}.json
-    └─ mono/{subtitle,extras,nard-min,nard-full,eacoo-full}.json
+├─ eplayerx.json    # 直接导入的完整配置（1624 条）
+├─ images/          # 1624 张 SVG 徽章（文件名与原配置一一对应）
+├─ index.html       # 在线预览页（GitHub Pages 首页，可搜索）
+├─ preview.png      # README 预览图
+└─ README.md
 ```
 
-## 导入哪个？
+## 更新与缓存
 
-| 想要的效果 | 导入 |
-| --- | --- |
-| 日常用，不糊屏 | `packs/<主题>/nard-min.json`（70 条：分辨率/片源/HDR/音轨/声道 + 我的 34 条） |
-| 什么信息都要 | `packs/<主题>/nard-full.json`（114 条，再加流媒体/特典/语言） |
-| 彩色 eacoo 全套 + 我的徽章 | `packs/<主题>/eacoo-full.json`（119 条） |
-| 只要字幕 + 音轨 | `packs/<主题>/subtitle.json`（18 条） |
-| 只要我这套 34 条 | `packs/<主题>/extras.json` |
+- `@main` 的 jsDelivr 地址带缓存，更新后若仍是旧内容，可以访问
+  `https://purge.jsdelivr.net/gh/dengsy1993/epx-badges@main/eplayerx.json` 刷新，或把 `@main` 换成具体 commit SHA。
+- `index.html`（GitHub Pages）可以直接浏览、搜索全部徽章。
+- 如果某个入口在你的网络下打不开，换另一个入口试试（jsDelivr / GitHub Raw / GitHub Pages 三选一）。
 
-`<主题>` 取 `accent` 或 `mono`。导入地址（`<用户名>` 换成自己的）：
+## 来源与说明
 
-```
-https://cdn.jsdelivr.net/gh/<用户名>/epx-badges@main/packs/mono/nard-min.json
-```
-
-> 如果播放器的导入是"追加"而不是"覆盖"，先导入 NardBadges/eacoo，再导入 `extras.json` 或 `subtitle.json` 即可叠加。
-
-## 部署到自己的 GitHub
-
-```powershell
-cd "路径\epx-badges"
-git init && git add . && git commit -m "init: badge packs"
-git branch -M main
-git remote add origin https://github.com/<用户名>/epx-badges.git
-git push -u origin main
-```
-
-仓库需 **public**、单文件 **< 20 MB**（本仓库图片都是几 KB 的 PNG / 几百字节的 SVG，没问题）。
-上传时 `badges/<主题>/*.png` 必须一起传，JSON 里引用的是 PNG。
-
-**更新后 CDN 还是旧的？** jsdelivr 缓存约 12 小时：
-
-- 手动刷新：`https://purge.jsdelivr.net/gh/<用户名>/epx-badges@main/packs/mono/nard-min.json`
-- 或把 `@main` 换成 commit 短 SHA，每次 push 换新地址
-
-**国内 jsdelivr 不稳**：改走 GitHub Pages（仓库 Settings → Pages → main / root），然后
-
-```powershell
-$env:GH_USER="<用户名>"
-$env:IMAGE_BASE="https://<用户名>.github.io/epx-badges"
-node build.mjs
-```
-
-再想快就 Cloudflare Pages / R2，注意响应头要带 `Access-Control-Allow-Origin: *`。
-
-## 自定义
-
-```powershell
-$env:GH_USER="<用户名>"          # 让 imageURL 指向你的仓库
-node build.mjs                  # 两套主题一起重出（SVG + JSON）
-node build.mjs --theme mono     # 只重出一套
-```
-
-改完 SVG 还要重新光栅化一次（PNG 是线上实际用的图，Windows + Edge 环境）：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\rasterize.ps1
-```
-
-- **加/改徽章**：编辑 `build.mjs` 里的 `SUBS` / `AUDIO` / `GROUPS` / `PLATFORMS`（`text` 是图上文字，`pattern` 是正则，`cat` 决定分组配色），重跑 `build.mjs` 再跑 `rasterize.ps1`。
-- **换配色**：改 `THEMES` 里的 `cats` 色值，或整份替换成你要的颜色（改完同样要重出 PNG）。
-- **手动加图**：往 `badges/<主题>/` 丢一张 80px 高的 PNG/SVG，再在 `packs/<主题>/*.json` 里加一条 filter（`id` 唯一、`groupId` 指向已有分组）。
-
-## 常见问题
-
-**仓库设成私有还能用吗？** 不能。jsdelivr、GitHub Pages、`raw.githubusercontent.com` 对私有仓库都是 404/403（匿名访问拿不到），
-而播放器下载 JSON 和图片时不会带你的 token。想过"只有自己能用"，比较现实的做法：
-
-- 仓库保持 public，但只放徽章这种无敏感信息的东西（本仓库就是）；
-- 或者自己起个带鉴权的反代（Cloudflare Worker / Nginx），再把 `IMAGE_BASE` 指向它，播放器那侧填带 token 的地址。
-
-**导入后有的徽章是个黑框、看不清字？** 旧版 SVG 徽章在缺少 SVG 文字渲染能力的播放器上就是这样。本仓库 2.1 起改为 PNG，
-重新上传 `badges/**/*.png` 并重新导入 JSON 即可。
-
-**徽章不显示？** 先看版本名里有没有对应关键字（字幕/音轨/字幕组只能从文件名读），再确认 `imageURL` 能直接打开。
-
-## 署名
-
-- 分辨率 / 片源 / HDR / 音轨 / 声道 / 流媒体 / 特典 / 语言 的图案来自 [vowl313/NardBadges](https://github.com/vowl313/NardBadges)，
-  彩色版图案来自 [eacoo/EplayerX-TagStyler](https://github.com/eacoo/EplayerX-TagStyler) 与 [6otho/Epx-Badge](https://github.com/6otho/Epx-Badge)。
-  本仓库不复制它们的图片，运行时直接引用其 CDN 地址（已统一改写为 jsdelivr）。
-- `badges/**` 与 `build.mjs` 为本仓库原创，MIT。
+- 配置和徽章图片来自别人分享的 `eplayerx.json`，本仓库仅作镜像备份，方便稳定访问；版权归原作者所有。
+- 仓库的 `main` 分支现在只保留这套全量包。原先自制的 accent / mono 两套包（v2.1）仍在 git 历史里，并打在 `legacy-v2.1` 标签上，需要时可在 `https://github.com/dengsy1993/epx-badges/tree/legacy-v2.1` 查看。
+- 内容包含成人向标签（18+），请仅用于个人合规用途。
